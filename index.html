@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El Caso de las Dos Clases · Sesión 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,900;1,9..144,600&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --paper:#FAF7F2; --ink:#141109; --card:#fff; --terra:#C8553D; --pine:#234B3D; --ochre:#C98A28; --muted:#6f6a62; --line:rgba(20,17,9,.16); --ok:#2f7d54; --no:#b23a2a; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; background:radial-gradient(120% 90% at 50% 0%, #201b12 0%, #141109 60%); color:var(--ink); font-family:'Inter',system-ui,sans-serif; line-height:1.5; min-height:100vh; padding:26px 16px 70px; display:flex; justify-content:center; }
+  .stage{ width:100%; max-width:720px; }
+  .panel{ background:var(--paper); border-radius:20px; padding:28px 26px; box-shadow:0 18px 50px rgba(0,0,0,.4); }
+  .file-tab{ display:inline-block; background:var(--terra); color:#fff; font-family:'Space Mono',monospace; font-size:11px; font-weight:700; letter-spacing:.2em; text-transform:uppercase; padding:6px 14px; border-radius:8px 8px 0 0; }
+  h1{ font-family:'Fraunces',serif; font-weight:900; font-size:clamp(28px,6vw,40px); line-height:1.02; letter-spacing:-.02em; margin:.15em 0 .1em; }
+  h2{ font-family:'Fraunces'; font-weight:900; font-size:24px; margin:0 0 4px; }
+  .sub{ font-family:'Fraunces'; font-style:italic; color:var(--muted); font-size:17px; margin:0 0 8px; }
+  p{ font-size:15.5px; } .muted{ color:var(--muted); font-size:14px; }
+  .btn{ font-family:'Inter'; font-weight:700; font-size:15px; color:#fff; background:var(--ink); border:none; border-radius:12px; padding:13px 22px; cursor:pointer; margin-top:10px; }
+  .btn:hover{ opacity:.92; } .btn.terra{ background:var(--terra); } .btn.pine{ background:var(--pine); }
+  .btn:disabled{ opacity:.35; cursor:not-allowed; }
+  .hide{ display:none; }
+
+  .decoder{ border:1.5px solid var(--line); border-radius:16px; padding:18px 20px; margin:14px 0; background:var(--card); }
+  .decoder.solved{ border-color:var(--ok); background:rgba(47,125,84,.06); }
+  .dlabel{ font-family:'Space Mono',monospace; font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--terra); }
+  .bank{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .tile{ width:40px; height:46px; display:flex; align-items:center; justify-content:center; background:#201b12; color:#f4e9d8; font-family:'Fraunces'; font-weight:900; font-size:22px; border-radius:8px; }
+  .drow{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .ans{ font-family:'Space Mono',monospace; font-size:17px; letter-spacing:.14em; text-transform:uppercase; padding:11px 14px; border:1.5px solid var(--line); border-radius:10px; width:220px; max-width:60%; }
+  .mini{ font-family:'Inter'; font-weight:700; font-size:13px; border:1.5px solid var(--line); background:#fff; border-radius:10px; padding:11px 14px; cursor:pointer; }
+  .fb{ font-family:'Space Mono',monospace; font-size:13px; margin-left:4px; }
+  .fb.ok{ color:var(--ok); } .fb.no{ color:var(--no); }
+  .hintline{ font-size:13px; color:var(--muted); margin-top:8px; min-height:1em; }
+  .reveal-hook{ border-left:5px solid var(--terra); padding:12px 16px; margin:16px 0 4px; background:rgba(200,85,61,.07); border-radius:0 12px 12px 0; }
+  .reveal-hook b{ font-family:'Fraunces'; }
+
+  .case-two{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:12px 0; }
+  .prof{ border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; }
+  .prof.luna{ border-top:5px solid var(--pine); } .prof.sol{ border-top:5px solid var(--terra); }
+  .prof b{ font-family:'Fraunces'; font-size:17px; } .prof small{ display:block; font-size:13px; color:var(--muted); margin-top:3px; }
+  .clue{ border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; background:var(--card); }
+  .clue p{ margin:0 0 8px; font-size:14.5px; }
+  .clue .picks{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .pick{ font-family:'Inter'; font-weight:600; font-size:12.5px; border:1.5px solid var(--line); background:#fff; border-radius:999px; padding:7px 13px; cursor:pointer; }
+  .pick.on-rel{ background:var(--pine); color:#fff; border-color:var(--pine); }
+  .pick.on-her{ background:var(--ochre); color:#fff; border-color:var(--ochre); }
+  .clue .verdict{ font-family:'Space Mono',monospace; font-size:12px; margin-left:auto; }
+  .clue.right{ border-color:var(--ok); } .clue.wrong{ border-color:var(--no); }
+  .counter{ font-family:'Space Mono',monospace; font-size:13px; color:var(--muted); margin:6px 0 14px; }
+
+  .vq{ border:2px solid var(--pine); border-radius:16px; padding:18px 20px; margin-top:12px; background:rgba(35,75,61,.05); }
+  .opt{ display:block; width:100%; text-align:left; font-family:'Inter'; font-size:15px; border:1.5px solid var(--line); background:#fff; border-radius:12px; padding:13px 16px; margin:8px 0; cursor:pointer; }
+  .opt:hover{ border-color:var(--pine); }
+  .opt.wrong{ border-color:var(--no); background:rgba(178,58,42,.06); opacity:.7; }
+  .opt.correct{ border-color:var(--ok); background:rgba(47,125,84,.1); font-weight:600; }
+  .solved-final{ text-align:center; }
+  .solved-final .seal{ font-family:'Space Mono',monospace; font-weight:700; letter-spacing:.2em; color:var(--ok); font-size:13px; text-transform:uppercase; }
+  .foot{ text-align:center; color:rgba(255,255,255,.4); font-family:'Space Mono',monospace; font-size:11px; letter-spacing:.1em; margin-top:20px; }
+</style>
+</head>
+<body>
+<div class="stage">
+
+  <!-- INTRO -->
+  <section id="intro">
+    <div class="panel">
+      <span class="file-tab">Expediente · Caso 04-51</span>
+      <h1>El caso de las dos clases</h1>
+      <p class="sub">Dos maestras. La misma clase. Resultados opuestos. Alguien tiene que explicar por qué.</p>
+      <p class="muted">Antes de abrir el expediente, hay un candado: dos palabras ocultas que gobiernan todo lo que pasa en un aula. Descífrenlas para entrar.</p>
+      <button class="btn terra" onclick="go('s1')">Abrir el candado</button>
+    </div>
+    <div class="foot">La Copa del Aula · Día 2 · Sesión 4</div>
+  </section>
+
+  <!-- STAGE 1: DECODE -->
+  <section id="s1" class="hide">
+    <div class="panel">
+      <span class="file-tab">Candado · dos palabras</span>
+      <h2>Descifren las dos palabras</h2>
+      <p class="muted">Ordenen las letras. No necesitan saber qué significan todavía: eso es justo el misterio. Pistas disponibles.</p>
+
+      <div class="decoder" id="dec-dida">
+        <span class="dlabel">Palabra 1 · 9 letras</span>
+        <div class="bank" id="bank-dida"></div>
+        <div class="drow">
+          <input class="ans" id="in-dida" placeholder="escribe la palabra" autocomplete="off">
+          <button class="mini" onclick="check('dida')">Comprobar</button>
+          <button class="mini" onclick="hint('dida')">Pista</button>
+          <span class="fb" id="fb-dida"></span>
+        </div>
+        <div class="hintline" id="hint-dida"></div>
+      </div>
+
+      <div class="decoder" id="dec-peda">
+        <span class="dlabel">Palabra 2 · 9 letras</span>
+        <div class="bank" id="bank-peda"></div>
+        <div class="drow">
+          <input class="ans" id="in-peda" placeholder="escribe la palabra" autocomplete="off">
+          <button class="mini" onclick="check('peda')">Comprobar</button>
+          <button class="mini" onclick="hint('peda')">Pista</button>
+          <span class="fb" id="fb-peda"></span>
+        </div>
+        <div class="hintline" id="hint-peda"></div>
+      </div>
+
+      <div id="s1-reveal" class="hide">
+        <div class="reveal-hook">
+          <p style="margin:0"><b>Didáctica</b> es el <b>CÓMO</b>: las técnicas, las actividades. <b>Pedagogía</b> es el <b>PORQUÉ</b>: la idea de cómo se aprende, detrás de cada técnica.</p>
+          <p style="margin:.5em 0 0">Una de las dos decide si una clase vive o muere. El expediente les dirá cuál.</p>
+        </div>
+        <button class="btn pine" onclick="go('s2')">Abrir el expediente</button>
+      </div>
+    </div>
+    <div class="foot">Candado · descifren para continuar</div>
+  </section>
+
+  <!-- STAGE 2: THE CASE -->
+  <section id="s2" class="hide">
+    <div class="panel">
+      <span class="file-tab">Expediente · el caso</span>
+      <h2>Misma clase, dos finales</h2>
+      <div class="case-two">
+        <div class="prof luna"><b>Maestra Luna</b><small>5º grado. Su grupo: enfocado, aprendió, quería seguir.</small></div>
+        <div class="prof sol"><b>Maestra Sol</b><small>5º grado. Su grupo: desorden, y no quedó nada.</small></div>
+      </div>
+      <p class="muted">Las dos dieron la <b>misma</b> clase: el mismo running dictation de la Sesión 2, el mismo objetivo, la misma hoja, los mismos 40 minutos. Abajo, diez datos del expediente. Marquen cada uno: ¿explica la diferencia, o es una pista falsa que no importa?</p>
+      <div class="counter" id="clue-counter">Pistas revisadas: 0 / 10</div>
+      <div id="clues"></div>
+      <button class="btn pine" id="solve-btn" onclick="showVerdict()" disabled>Resolver el caso</button>
+
+      <div class="vq hide" id="verdict">
+        <h2 style="font-size:20px">El veredicto</h2>
+        <p class="muted">¿Qué explica de verdad la diferencia entre las dos clases?</p>
+        <div id="opts"></div>
+      </div>
+
+      <div class="solved-final hide" id="final">
+        <p class="seal">✓ Caso resuelto</p>
+        <h2 style="font-size:22px">No fue la técnica. Fue la pedagogía.</h2>
+        <p>La misma jugada, dos resultados. Lo único distinto fue el <b>principio</b> detrás: para qué la hacían. Eso es la pedagogía, el modelo de juego que da sentido a cada técnica.</p>
+        <p class="muted">Guarden su veredicto. En un momento van a ver esta misma trampa en ocho escenas distintas.</p>
+      </div>
+    </div>
+    <div class="foot">Expediente · marquen las pistas y emitan su veredicto</div>
+  </section>
+
+</div>
+
+<script>
+  var state = { dida:false, peda:false, tagged:{}, solved:false };
+  var WORDS = {
+    dida:{ answer:"didactica", scr:"Á C I D T C I A D".split(" "), hints:["Empieza con D. Es una materia que estudia el arte de enseñar.","Las primeras letras: D I D A..."] },
+    peda:{ answer:"pedagogia", scr:"G A P Í D O G E A".split(" "), hints:["Empieza con P. Del griego: conducir al niño.","Las primeras letras: P E D A..."] }
+  };
+  var hintStep = { dida:0, peda:0 };
+
+  var CLUES = [
+    { t:"Ambas usaron exactamente la misma hoja de trabajo.", rel:false },
+    { t:"Luna dijo: lean para poder explicárselo a su equipo. Sol dijo: cópienlo, es para la libreta.", rel:true },
+    { t:"Ambas clases duraron 40 minutos, después del recreo.", rel:false },
+    { t:"Luna asignó un rol a cada integrante. Sol dijo háganlo en equipo y nada más.", rel:true },
+    { t:"Los dos grupos tenían 28 alumnos.", rel:false },
+    { t:"Cuando alguien se equivocó, Luna dijo perfecto, ahí aprendemos. Sol lo corrigió y siguió de largo.", rel:true },
+    { t:"Ambas maestras son igual de queridas por sus alumnos.", rel:false },
+    { t:"Luna sabía POR QUÉ hacía la actividad. Sol la hacía porque venía en el plan.", rel:true },
+    { t:"Las dos usaron el mismo salón, a la misma hora.", rel:false },
+    { t:"Ambas son maestras con más de diez años de experiencia.", rel:false }
+  ];
+
+  var OPTS = [
+    { t:"La técnica que usaron (el running dictation).", ok:false },
+    { t:"Los materiales, el tiempo y el tamaño del grupo.", ok:false },
+    { t:"El principio y la intención detrás de la actividad.", ok:true },
+    { t:"La suerte y el ánimo del grupo ese día.", ok:false }
+  ];
+
+  function go(id){
+    ["intro","s1","s2"].forEach(function(s){ document.getElementById(s).classList.add("hide"); });
+    document.getElementById(id).classList.remove("hide");
+    window.scrollTo(0,0);
+    if(id==="s1") buildS1();
+    if(id==="s2") buildS2();
+  }
+
+  function buildS1(){
+    ["dida","peda"].forEach(function(k){
+      var b=document.getElementById("bank-"+k); if(b.childElementCount) return;
+      WORDS[k].scr.forEach(function(ch){ var d=document.createElement("div"); d.className="tile"; d.textContent=ch; b.appendChild(d); });
+    });
+  }
+  function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z]/g,""); }
+  function check(k){
+    var val=norm(document.getElementById("in-"+k).value);
+    var fb=document.getElementById("fb-"+k);
+    if(val===WORDS[k].answer){
+      state[k]=true; fb.textContent="✓ correcto"; fb.className="fb ok";
+      document.getElementById("dec-"+k).classList.add("solved");
+      document.getElementById("in-"+k).disabled=true;
+      if(state.dida && state.peda) document.getElementById("s1-reveal").classList.remove("hide");
+    } else { fb.textContent="✗ sigan probando"; fb.className="fb no"; }
+  }
+  function hint(k){
+    var h=WORDS[k].hints; var i=hintStep[k];
+    document.getElementById("hint-"+k).textContent = h[Math.min(i,h.length-1)];
+    if(i<h.length-1) hintStep[k]++;
+  }
+
+  function buildS2(){
+    var box=document.getElementById("clues"); if(box.childElementCount) return;
+    CLUES.forEach(function(c,i){
+      var d=document.createElement("div"); d.className="clue"; d.id="clue-"+i;
+      d.innerHTML = "<p>"+c.t+"</p><div class='picks'>"+
+        "<button class='pick' onclick='tag("+i+",true,this)'>Explica la diferencia</button>"+
+        "<button class='pick' onclick='tag("+i+",false,this)'>No importa</button>"+
+        "<span class='verdict' id='cv-"+i+"'></span></div>";
+      box.appendChild(d);
+    });
+  }
+  function tag(i,choice,btn){
+    state.tagged[i]=choice;
+    var card=document.getElementById("clue-"+i);
+    card.querySelectorAll(".pick").forEach(function(p){ p.classList.remove("on-rel","on-her"); });
+    btn.classList.add(choice? "on-rel":"on-her");
+    var right = (choice===CLUES[i].rel);
+    var cv=document.getElementById("cv-"+i);
+    cv.textContent = right? "✓" : "✗ míralo otra vez";
+    cv.style.color = right? "var(--ok)":"var(--no)";
+    card.classList.toggle("right", right); card.classList.toggle("wrong", !right);
+    var n=Object.keys(state.tagged).length;
+    document.getElementById("clue-counter").textContent="Pistas revisadas: "+n+" / 10";
+    if(n>=10) document.getElementById("solve-btn").disabled=false;
+  }
+  function showVerdict(){
+    document.getElementById("verdict").classList.remove("hide");
+    var o=document.getElementById("opts"); if(o.childElementCount) return;
+    OPTS.forEach(function(op,i){
+      var b=document.createElement("button"); b.className="opt"; b.textContent=op.t;
+      b.onclick=function(){ pickVerdict(i,b); };
+      o.appendChild(b);
+    });
+    document.getElementById("verdict").scrollIntoView({behavior:"smooth"});
+  }
+  function pickVerdict(i,btn){
+    if(state.solved) return;
+    if(OPTS[i].ok){
+      state.solved=true; btn.classList.add("correct");
+      document.querySelectorAll(".opt").forEach(function(b){ b.disabled=true; });
+      document.getElementById("final").classList.remove("hide");
+      document.getElementById("final").scrollIntoView({behavior:"smooth"});
+    } else {
+      btn.classList.add("wrong"); btn.disabled=true;
+    }
+  }
+</script>
+</body>
+</html>
